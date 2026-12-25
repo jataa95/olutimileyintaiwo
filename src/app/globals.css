@@ -46,25 +46,58 @@ p { max-width: 62ch; text-wrap: pretty; }
 .header nav a { text-decoration: none; padding: .6rem 0; font-weight: 500; }
 .header nav a:hover, .header nav a[aria-current] { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .35em; }
 
-/* Home: the hanging wall */
-.hero { position: relative; min-height: 100svh; display: flex; flex-direction: column; }
-.hero-text { display: grid; grid-template-columns: 1fr minmax(16rem, 23rem); gap: 1.5rem 4rem; align-items: end; padding: clamp(.75rem, 2.5svh, 2rem) var(--gutter) clamp(1.5rem, 4svh, 3rem); }
-.hero-text h1 { font-size: clamp(3.6rem, min(9.6vw, 19svh), 10rem); max-width: 9.5em; }
+/* Home: the moving wall */
+.hero { position: relative; isolation: isolate; min-height: 100svh; display: flex; flex-direction: column; overflow: clip; color: var(--fg); transition: color .45s ease .1s; }
+.hero-text { display: grid; grid-template-columns: 1fr minmax(16rem, 23rem); gap: 1.5rem 4rem; align-items: end; padding: clamp(.75rem, 2.5svh, 2rem) var(--gutter) clamp(1.25rem, 3svh, 2.5rem); }
+.hero-text h1 { font-size: clamp(3.6rem, min(9.6vw, 19svh), 10rem); white-space: nowrap; }
 .hero-text p { font-size: 1.125rem; padding-bottom: 1.25rem; }
-.hang { position: relative; margin-top: auto; }
-.hang-floor { position: absolute; inset: auto 0 0; height: 7.5rem; background: var(--floor); border-top: 5px solid rgb(0 0 0 / .28); }
-.hang-track { position: relative; display: flex; align-items: flex-end; gap: clamp(1rem, 2.6vw, 2.75rem); overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-inline: var(--gutter); padding: 1rem var(--gutter) 1.75rem; scrollbar-width: none; }
+.tail { display: block; }
+
+/* The changing half of the headline. The padding keeps descenders inside the mask. */
+.phrase { position: relative; display: block; overflow: clip; padding: .1em .06em .24em; margin: -.1em -.06em -.24em; }
+.phrase > span { display: block; }
+.phrase-out { position: absolute; animation: phrase-out .45s cubic-bezier(.6, 0, .9, .4) both; }
+.phrase-in { animation: phrase-in .6s cubic-bezier(.15, .85, .25, 1) .22s both; }
+@keyframes phrase-in { from { transform: translateY(125%) rotate(4deg); } }
+@keyframes phrase-out { to { transform: translateY(-125%) rotate(-3deg); } }
+
+/* Coats of paint: four roller strokes for the wall, one for the floor */
+.coats, .coat { position: absolute; inset: 0; z-index: -1; }
+.coat { z-index: auto; }
+.coat i, .coat b { position: absolute; inset-inline: 0; transform-origin: left; }
+.coat-back i, .coat-back b { transform-origin: right; }
+.coat i { height: 25.2%; background: var(--wall); }
+.coat i:nth-child(2) { top: 25%; }
+.coat i:nth-child(3) { top: 50%; }
+.coat i:nth-child(4) { top: 75%; }
+.coat b { bottom: 0; height: var(--ground); background: var(--floor); border-top: 5px solid rgb(0 0 0 / .28); }
+.coat-new i { animation: roll .62s cubic-bezier(.65, 0, .25, 1) both; }
+.coat-new i:nth-child(2) { animation-delay: .1s; }
+.coat-new i:nth-child(3) { animation-delay: .04s; }
+.coat-new i:nth-child(4) { animation-delay: .18s; }
+.coat-new b { animation: roll .7s cubic-bezier(.65, 0, .25, 1) .08s both; }
+@keyframes roll { from { transform: scaleX(0); } }
+
+.hero { --ground: 7.5rem; }
+.hang { margin-top: auto; }
+.hang-track { --lean: 0deg; position: relative; display: flex; align-items: flex-end; gap: clamp(1rem, 2.6vw, 2.75rem); overflow-x: auto; overflow-y: hidden; scroll-snap-type: x proximity; scroll-padding-inline: var(--gutter); padding: 1.75rem var(--gutter); scrollbar-width: none; cursor: grab; }
 .hang-track::-webkit-scrollbar { display: none; }
+.hang-track.is-dragging { cursor: grabbing; scroll-snap-type: none; user-select: none; }
+.hang-track.is-dragging a { pointer-events: none; }
 .hang-track li { flex: none; scroll-snap-align: start; --h: clamp(17rem, 47svh, 36rem); width: min(calc(var(--h) * var(--ratio)), 78vw); }
+@keyframes arrive { from { transform: translateX(70vw) rotate(5deg); } }
+/* On the link, not the list item: transforms on a snapping element move its snap point. */
 .hang-track a { display: block; text-decoration: none; }
-.hang-track .picture { transition: transform .35s cubic-bezier(.2, .8, .3, 1); }
-.hang-track a:hover .picture { transform: translateY(-8px); }
+.hang-track .arrives a { animation: arrive .9s cubic-bezier(.15, .85, .25, 1) calc(var(--i) * 90ms) both; }
+/* scale and translate ease; rotate follows the scroll directly */
+.hang-track .picture { transform-origin: 0 100%; scale: .84; rotate: var(--lean); transition: scale .6s cubic-bezier(.2, .8, .3, 1), translate .35s cubic-bezier(.2, .8, .3, 1); }
+.hang-track .is-lead .picture { scale: 1; }
+.hang-track a:hover .picture { translate: 0 -8px; }
 .hang-label { display: inline-block; margin-top: .9rem; padding: .3rem .65rem; background: #fff; color: var(--ink); font-size: .9375rem; line-height: 1.3; }
 .hang-label b { font-weight: 650; margin-right: .35em; }
 .hang-controls { display: flex; gap: .5rem; }
 .hang-controls button { width: 3rem; height: 3rem; display: grid; place-items: center; border: 0; background: #fff; color: var(--ink); }
-.hang-controls button:hover:not(:disabled) { background: var(--ink); color: #fff; }
-.hang-controls button:disabled { opacity: .45; cursor: default; }
+.hang-controls button:hover { background: var(--ink); color: #fff; }
 .hang-controls button:focus-visible { outline-color: #fff; box-shadow: 0 0 0 8px var(--ink); }
 
 /* Home: skin */
@@ -213,10 +246,11 @@ p { max-width: 62ch; text-wrap: pretty; }
   .header { font-size: .9375rem; }
   .related .card-text { display: grid; gap: 0; }
   .hero-text { grid-template-columns: 1fr; gap: 1.1rem; }
+  .hero-text h1 { font-size: min(14.6vw, 5.5rem); }
   .hero-text p { font-size: 1.0625rem; padding: 0; }
   .hang-track li { --h: 44svh; }
   .hang-track { padding-bottom: 5.25rem; }
-  .hang-floor { height: 10.5rem; }
+  .hero { --ground: 10.5rem; }
   .hang-controls { position: absolute; z-index: 1; left: var(--gutter); bottom: 1.25rem; }
   .grid, .related .grid, .footer-invite { grid-template-columns: minmax(0, 1fr); }
   .calls-line svg { display: none; }
@@ -235,5 +269,6 @@ p { max-width: 62ch; text-wrap: pretty; }
 @media (max-width: 360px) { .header { flex-wrap: wrap; row-gap: 0; } }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { transition: none !important; }
+  *, *::before, *::after { transition: none !important; animation-duration: 1ms !important; animation-delay: 0s !important; }
+  .hang-play { display: none !important; }
 }

@@ -6,7 +6,18 @@ import { Header } from "@/components/Header";
 import { Picture } from "@/components/Picture";
 import { bySlug, paintings } from "@/content/paintings";
 
-const hero = ["in-your-eyes", "good-company", "the-company-we-keep", "guardian-angel", "dreamer-girl", "the-bloom-of-becoming", "my-circle", "uncle-rich-2", "self-admiration"].map(bySlug);
+/** The paintings on the moving wall, and what each one makes the headline say. */
+const hero = ([
+  ["good-company", "Good company"],
+  ["in-your-eyes", "Sweethearts"],
+  ["the-company-we-keep", "Old friends"],
+  ["guardian-angel", "Fathers"],
+  ["dreamer-girl", "Dreamers"],
+  ["the-bloom-of-becoming", "Self-love"],
+  ["my-circle", "Close circles"],
+  ["uncle-rich-2", "Rich uncles"],
+  ["self-admiration", "Confidence"],
+] as const).map(([slug, phrase]) => ({ painting: bySlug(slug), phrase }));
 const calls = ["catching-up", "reaching-out-ii", "uncle-rich"].map(bySlug);
 
 /** Close-ups: a square cut from each file, in pixels from the top left. Blue skin first, then green. */
@@ -32,8 +43,9 @@ export default function Home() {
   return (
     <>
       <HangingWall
-        paintings={hero}
-        title="Good company, painted in Lagos"
+        items={hero}
+        headline="Good company, painted in Lagos"
+        tail="painted in Lagos"
         intro="Acrylic paintings by Olutimileyin Taiwo: friends, phone calls and front yards, with vitiligo painted in bold blue and green."
       >
         <Header />
